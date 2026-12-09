@@ -70,4 +70,25 @@ end
     @test isfinite(corrected.relative_step)
 end
 
+@testset "TransitionMatrices AbstractFixedSolver API" begin
+    shape = Spheroid(0.8, 1.2, M_REL)
+    T_svm = transition_matrix(shape, LAMBDA, SVM(4, 48))
+    T_pmm = transition_matrix(shape, LAMBDA, PMM(4, 48))
+    T_guided = transition_matrix(shape, LAMBDA,
+        PMMGuidedIITM(4; Nr = 4, Ntheta = 24, ngauss = 48,
+                      refined_nmax = 5, refined_ngauss = 72,
+                      convergence_tol = 0.3, residual_tol = 1.0,
+                      projected_residual_tol = 1.0))
+    @test T_svm == svm_tmatrix(shape, LAMBDA, 4, 48)
+    @test T_pmm == pmm_tmatrix(shape, LAMBDA, 4, 48)
+    @test size(T_guided, 2) == 4
+    @test SVM(4, 48) isa TransitionMatrices.AbstractFixedSolver
+    @test PMM(4, 48) isa TransitionMatrices.AbstractFixedSolver
+    @test PMMGuidedIITM(4) isa TransitionMatrices.AbstractFixedSolver
+    sp = Spheroid(0.35, 0.45, M_REL)
+    cl = ClusterShape([sp, sp], [(0.0, 0.0, -0.6), (0.0, 0.0, 0.6)])
+    T_cl = transition_matrix(cl, LAMBDA, ClusterTMatrix(5, PMM(3, 36); linear_solver = :lu))
+    @test extinction_cross_section(T_cl, LAMBDA) > scattering_cross_section(T_cl, LAMBDA) > 0
+end
+
 include("iitm_integration.jl")

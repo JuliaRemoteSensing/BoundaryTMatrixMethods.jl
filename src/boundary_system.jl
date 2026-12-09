@@ -18,14 +18,14 @@ end
 function riccati_values(rho, nmax::Integer; hankel::Bool)
     psi = zeros(typeof(rho), nmax)
     psip = similar(psi)
-    extra = TransitionMatrices.estimate_ricattibesselj_extra_terms(nmax, rho)
+    extra = TransitionMatrices.estimate_riccatibesselj_extra_terms(nmax, rho)
     z = zeros(typeof(rho), nmax + extra)
-    TransitionMatrices.ricattibesselj!(psi, psip, z, nmax, extra, rho)
+    TransitionMatrices.riccatibesselj!(psi, psip, z, nmax, extra, rho)
 
     if hankel
         chi = zeros(typeof(rho), nmax)
         chip = similar(chi)
-        TransitionMatrices.ricattibessely!(chi, chip, nmax, rho)
+        TransitionMatrices.riccatibessely!(chi, chip, nmax, rho)
         return CT.(psi .+ 1im .* chi), CT.(psip .+ 1im .* chip)
     end
 

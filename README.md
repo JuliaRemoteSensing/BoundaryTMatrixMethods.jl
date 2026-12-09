@@ -11,6 +11,9 @@ outputs, and documented failure modes.
 
 ## Main Features
 
+- `TransitionMatrices.AbstractFixedSolver` types: `SVM(nₘₐₓ, Ng)`, `PMM(nₘₐₓ, Ng)`,
+  and `PMMGuidedIITM(nₘₐₓ; ...)` dispatching `transition_matrix(shape, lambda, solver)`
+  (composes directly with `ClusterTMatrix`, `export_tmatrix`, etc.)
 - `svm_tmatrix(shape, lambda, nmax, ngauss)`
 - `pmm_tmatrix(shape, lambda, nmax, ngauss)`
 - `boundary_residual(T, shape, lambda, nmax, ngauss)`
