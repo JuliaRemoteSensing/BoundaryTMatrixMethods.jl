@@ -61,16 +61,13 @@ end
 
 # ── TransitionMatrices.jl AbstractFixedSolver integration ────────────────────
 
-const _TMFixedSolver = isdefined(TransitionMatrices, :AbstractFixedSolver) ?
-    TransitionMatrices.AbstractFixedSolver : Any
-
 """
     SVM(nₘₐₓ, Ng; row_weighted = true, regularization = 0.0)
 
 Surface-matching / separation-of-variables method solver implementing
 `TransitionMatrices.AbstractFixedSolver` for axisymmetric shapes.
 """
-struct SVM <: _TMFixedSolver
+struct SVM <: TransitionMatrices.AbstractFixedSolver
     nₘₐₓ::Int
     Ng::Int
     row_weighted::Bool
@@ -93,7 +90,7 @@ end
 Point-matching method solver implementing
 `TransitionMatrices.AbstractFixedSolver` for axisymmetric shapes.
 """
-struct PMM <: _TMFixedSolver
+struct PMM <: TransitionMatrices.AbstractFixedSolver
     nₘₐₓ::Int
     Ng::Int
     regularization::Float64
@@ -116,7 +113,7 @@ end
 PMM-residual-gated IITM solver implementing
 `TransitionMatrices.AbstractFixedSolver` for axisymmetric shapes.
 """
-struct PMMGuidedIITM{K<:NamedTuple} <: _TMFixedSolver
+struct PMMGuidedIITM{K<:NamedTuple} <: TransitionMatrices.AbstractFixedSolver
     nₘₐₓ::Int
     Nr::Int
     Ntheta::Int
@@ -138,18 +135,21 @@ struct PMMGuidedIITM{K<:NamedTuple} <: _TMFixedSolver
     end
 end
 
-function TransitionMatrices.transition_matrix(shape, lambda::Real, slv::SVM)
+function TransitionMatrices.transition_matrix(shape::TransitionMatrices.AbstractShape,
+                                              lambda::Real, slv::SVM)
     return svm_tmatrix(shape, lambda, slv.nₘₐₓ, slv.Ng;
                        row_weighted = slv.row_weighted,
                        regularization = slv.regularization)
 end
 
-function TransitionMatrices.transition_matrix(shape, lambda::Real, slv::PMM)
+function TransitionMatrices.transition_matrix(shape::TransitionMatrices.AbstractShape,
+                                              lambda::Real, slv::PMM)
     return pmm_tmatrix(shape, lambda, slv.nₘₐₓ, slv.Ng;
                        regularization = slv.regularization)
 end
 
-function TransitionMatrices.transition_matrix(shape, lambda::Real, slv::PMMGuidedIITM)
+function TransitionMatrices.transition_matrix(shape::TransitionMatrices.AbstractShape,
+                                              lambda::Real, slv::PMMGuidedIITM)
     res = pmm_guided_iitm(shape, lambda, slv.nₘₐₓ;
                           Nr = slv.Nr, Ntheta = slv.Ntheta, ngauss = slv.ngauss,
                           max_rows_per_column = slv.max_rows_per_column,
