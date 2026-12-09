@@ -15,17 +15,29 @@ function _check_axisymmetric_shape(shape)
     return nothing
 end
 
+const _estimate_riccati_extra = isdefined(TransitionMatrices, :estimate_riccatibesselj_extra_terms) ?
+    TransitionMatrices.estimate_riccatibesselj_extra_terms :
+    TransitionMatrices.estimate_ricattibesselj_extra_terms
+
+const _riccatibesselj! = isdefined(TransitionMatrices, :riccatibesselj!) ?
+    TransitionMatrices.riccatibesselj! :
+    TransitionMatrices.ricattibesselj!
+
+const _riccatibessely! = isdefined(TransitionMatrices, :riccatibessely!) ?
+    TransitionMatrices.riccatibessely! :
+    TransitionMatrices.ricattibessely!
+
 function riccati_values(rho, nmax::Integer; hankel::Bool)
     psi = zeros(typeof(rho), nmax)
     psip = similar(psi)
-    extra = TransitionMatrices.estimate_ricattibesselj_extra_terms(nmax, rho)
+    extra = _estimate_riccati_extra(nmax, rho)
     z = zeros(typeof(rho), nmax + extra)
-    TransitionMatrices.ricattibesselj!(psi, psip, z, nmax, extra, rho)
+    _riccatibesselj!(psi, psip, z, nmax, extra, rho)
 
     if hankel
         chi = zeros(typeof(rho), nmax)
         chip = similar(chi)
-        TransitionMatrices.ricattibessely!(chi, chip, nmax, rho)
+        _riccatibessely!(chi, chip, nmax, rho)
         return CT.(psi .+ 1im .* chi), CT.(psip .+ 1im .* chip)
     end
 

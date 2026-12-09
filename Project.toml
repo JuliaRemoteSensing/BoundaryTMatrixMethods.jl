@@ -8,7 +8,7 @@ LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 TransitionMatrices = "057c4241-e127-4181-840e-6b4b92e6eef5"
 
 [compat]
-TransitionMatrices = "0.3"
+TransitionMatrices = "0.3 - 0.8"
 julia = "1.10"
 
 [extras]
